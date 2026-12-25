@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output, OnInit } from '@angular/core';
+import { Component, EventEmitter, Output, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -170,6 +170,7 @@ export interface QuizSettings {
       </mat-card-actions>
     </mat-card>
     `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .quiz-settings-card {
       max-width: 700px;

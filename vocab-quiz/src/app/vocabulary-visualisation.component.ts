@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { MatTableModule } from '@angular/material/table';
 import { MatCardModule } from '@angular/material/card';
@@ -36,6 +36,7 @@ interface VocabEntry {
     MatSnackBarModule
 ],
   templateUrl: './vocabulary-visualisation.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./vocabulary-visualisation.component.scss']
 })
 export class VocabularyVisualisationComponent implements OnInit {

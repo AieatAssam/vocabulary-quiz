@@ -1,4 +1,4 @@
-import { Component, Optional } from '@angular/core';
+import { Component, Optional, ChangeDetectionStrategy } from '@angular/core';
 
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -19,6 +19,7 @@ import { MatDialogRef } from '@angular/material/dialog';
     MatSelectModule
 ],
   templateUrl: './api-settings.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './api-settings.component.scss'
 })
 export class ApiSettingsComponent {

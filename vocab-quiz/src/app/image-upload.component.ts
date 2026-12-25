@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Output, ChangeDetectionStrategy } from '@angular/core';
 
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -15,6 +15,7 @@ import { MatInputModule } from '@angular/material/input';
     MatInputModule
 ],
   templateUrl: './image-upload.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './image-upload.component.scss'
 })
 export class ImageUploadComponent {

@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit, HostListener, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, AfterViewInit, HostListener, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -112,7 +112,7 @@ import { DialogComponent } from './dialog.component';
                       }
                     </mat-chip-listbox>
                   </div>
-                  @if (currentQuestion?.completeness !== undefined) {
+                  @if ($safeNavigationMigration(currentQuestion?.completeness) !== undefined) {
                     <mat-progress-bar
                       class="completeness-bar"
                       color="accent"
@@ -293,6 +293,7 @@ import { DialogComponent } from './dialog.component';
       }
     </div>
     `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .quiz-container {
       max-width: 800px;
