@@ -1,19 +1,27 @@
 <mat-card class="vocab-card">
   <mat-card-header>
     <mat-card-title>Vocabulary List</mat-card-title>
-    <mat-card-subtitle *ngIf="summary">
-      <div class="summary">
-        <span class="summary-item"><mat-icon color="primary">check_circle</mat-icon> Valid: {{summary.valid}}</span>
-        <span class="summary-item" *ngIf="summary.invalid > 0"><mat-icon color="warn">error</mat-icon> Invalid: {{summary.invalid}}</span>
-      </div>
-    </mat-card-subtitle>
+    @if (summary) {
+      <mat-card-subtitle>
+        <div class="summary">
+          <span class="summary-item"><mat-icon color="primary">check_circle</mat-icon> Valid: {{summary.valid}}</span>
+          @if (summary.invalid > 0) {
+            <span class="summary-item"><mat-icon color="warn">error</mat-icon> Invalid: {{summary.invalid}}</span>
+          }
+        </div>
+      </mat-card-subtitle>
+    }
   </mat-card-header>
 
   <mat-card-content>
-    <div *ngIf="summary && summary.errors.length > 0" class="error-list">
-      <mat-icon color="warn">warning</mat-icon>
-      <span *ngFor="let err of summary.errors">{{err}}</span>
-    </div>
+    @if (summary && summary.errors.length > 0) {
+      <div class="error-list">
+        <mat-icon color="warn">warning</mat-icon>
+        @for (err of summary.errors; track err) {
+          <span>{{err}}</span>
+        }
+      </div>
+    }
 
     <!-- Add new word form -->
     <div class="add-word-form">
@@ -24,38 +32,42 @@
           <input matInput [(ngModel)]="newWord" placeholder="Enter a new word" required>
         </mat-form-field>
       </div>
-      
+
       <div class="form-row">
         <mat-form-field appearance="outline" class="definition-input">
           <mat-label>Definition</mat-label>
-          <input matInput [(ngModel)]="newDefinition" placeholder="Enter a definition" 
-                (keyup.enter)="addDefinition()">
+          <input matInput [(ngModel)]="newDefinition" placeholder="Enter a definition"
+            (keyup.enter)="addDefinition()">
         </mat-form-field>
-        <button mat-icon-button color="primary" (click)="addDefinition()" 
-                [disabled]="!newDefinition.trim()">
+        <button mat-icon-button color="primary" (click)="addDefinition()"
+          [disabled]="!newDefinition.trim()">
           <mat-icon>add_circle</mat-icon>
         </button>
       </div>
-      
+
       <!-- Current definitions list -->
-      <div class="definitions-preview" *ngIf="newDefinitions.length > 0">
-        <h4>Definitions:</h4>
-        <mat-chip-set>
-          <mat-chip *ngFor="let def of newDefinitions; let i = index" 
-                   color="primary" highlighted>
-            {{def}}
-            <button matChipRemove (click)="removeDefinition(i)">
-              <mat-icon>cancel</mat-icon>
-            </button>
-          </mat-chip>
-        </mat-chip-set>
-      </div>
-      
+      @if (newDefinitions.length > 0) {
+        <div class="definitions-preview">
+          <h4>Definitions:</h4>
+          <mat-chip-set>
+            @for (def of newDefinitions; track def; let i = $index) {
+              <mat-chip
+                color="primary" highlighted>
+                {{def}}
+                <button matChipRemove (click)="removeDefinition(i)">
+                  <mat-icon>cancel</mat-icon>
+                </button>
+              </mat-chip>
+            }
+          </mat-chip-set>
+        </div>
+      }
+
       <div class="form-actions">
         <button mat-button color="warn" (click)="cancelAddWord()">Cancel</button>
-        <button mat-raised-button color="primary" 
-                [disabled]="!newWord.trim() || newDefinitions.length === 0" 
-                (click)="addNewWord()">
+        <button mat-raised-button color="primary"
+          [disabled]="!newWord.trim() || newDefinitions.length === 0"
+          (click)="addNewWord()">
           Add Word
         </button>
       </div>
@@ -70,33 +82,37 @@
           <span class="vocab-word">{{entry.word}}</span>
         </td>
       </ng-container>
-      
+
       <!-- Definitions Column -->
       <ng-container matColumnDef="definitions">
         <th mat-header-cell *matHeaderCellDef>Definitions</th>
         <td mat-cell *matCellDef="let entry" [class.error-row]="entry.error">
           <div class="definitions-container">
             <mat-chip-set>
-              <mat-chip *ngFor="let def of entry.definitions" highlighted color="primary">
-                {{def}}
-              </mat-chip>
-              <span *ngIf="entry.error" class="error-message">{{entry.error}}</span>
+              @for (def of entry.definitions; track def) {
+                <mat-chip highlighted color="primary">
+                  {{def}}
+                </mat-chip>
+              }
+              @if (entry.error) {
+                <span class="error-message">{{entry.error}}</span>
+              }
             </mat-chip-set>
           </div>
         </td>
       </ng-container>
-      
+
       <!-- Actions Column -->
       <ng-container matColumnDef="actions">
         <th mat-header-cell *matHeaderCellDef></th>
         <td mat-cell *matCellDef="let entry">
           <button mat-icon-button color="warn" aria-label="Remove word"
-                  (click)="removeWord(entry.word)">
+            (click)="removeWord(entry.word)">
             <mat-icon>delete</mat-icon>
           </button>
         </td>
       </ng-container>
-      
+
       <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
       <tr mat-row *matRowDef="let row; columns: displayedColumns;" [class.error-row]="row.error"></tr>
     </table>

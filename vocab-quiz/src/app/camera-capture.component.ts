@@ -1,12 +1,13 @@
-import { Component, ElementRef, EventEmitter, Output, ViewChild, OnDestroy, AfterViewInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, ElementRef, EventEmitter, Output, ViewChild, OnDestroy, AfterViewInit, ChangeDetectionStrategy } from '@angular/core';
+
 import { MatButtonModule } from '@angular/material/button';
 
 @Component({
   selector: 'app-camera-capture',
   standalone: true,
-  imports: [CommonModule, MatButtonModule],
+  imports: [MatButtonModule],
   templateUrl: './camera-capture.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './camera-capture.component.scss'
 })
 export class CameraCaptureComponent implements AfterViewInit, OnDestroy {

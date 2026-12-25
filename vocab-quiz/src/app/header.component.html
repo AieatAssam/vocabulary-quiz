@@ -3,23 +3,35 @@
   <nav class="wizard-steps">
     <div class="wizard-step" [class.complete]="configComplete" [class.clickable]="true" (click)="openSettings()">
       <span>1. Config</span>
-      <mat-icon *ngIf="configComplete">check_circle</mat-icon>
-      <mat-icon *ngIf="!configComplete">settings</mat-icon>
+      @if (configComplete) {
+        <mat-icon>check_circle</mat-icon>
+      }
+      @if (!configComplete) {
+        <mat-icon>settings</mat-icon>
+      }
     </div>
     <div class="wizard-divider"></div>
     <div class="wizard-step" [class.disabled]="!configComplete" [class.complete]="imageLoaded" [class.clickable]="configComplete" (click)="onLoadImageStep()">
       <span>2. Extract Vocabulary</span>
-      <mat-icon *ngIf="imageLoaded" color="primary">check_circle</mat-icon>
-      <mat-icon *ngIf="!imageLoaded">image</mat-icon>
+      @if (imageLoaded) {
+        <mat-icon color="primary">check_circle</mat-icon>
+      }
+      @if (!imageLoaded) {
+        <mat-icon>image</mat-icon>
+      }
     </div>
     <div class="wizard-divider"></div>
     <div class="wizard-step" [class.disabled]="!imageLoaded" [class.complete]="quizStarted" [class.clickable]="imageLoaded" (click)="onDoQuizStep()">
       <span>3. Do Quiz</span>
-      <mat-icon *ngIf="quizStarted" color="primary">check_circle</mat-icon>
-      <mat-icon *ngIf="!quizStarted">quiz</mat-icon>
+      @if (quizStarted) {
+        <mat-icon color="primary">check_circle</mat-icon>
+      }
+      @if (!quizStarted) {
+        <mat-icon>quiz</mat-icon>
+      }
     </div>
   </nav>
-  
+
   <div class="action-buttons">
     <button mat-icon-button color="primary" [disabled]="!hasStoredVocabulary" (click)="reloadVocabulary()" matTooltip="Reload vocabulary">
       <mat-icon>refresh</mat-icon>

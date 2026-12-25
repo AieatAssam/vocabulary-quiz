@@ -1,5 +1,5 @@
-import { Component, EventEmitter, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, EventEmitter, Output, ChangeDetectionStrategy } from '@angular/core';
+
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -9,13 +9,13 @@ import { MatInputModule } from '@angular/material/input';
   selector: 'app-image-upload',
   standalone: true,
   imports: [
-    CommonModule,
     MatButtonModule,
     MatIconModule,
     MatFormFieldModule,
     MatInputModule
-  ],
+],
   templateUrl: './image-upload.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './image-upload.component.scss'
 })
 export class ImageUploadComponent {

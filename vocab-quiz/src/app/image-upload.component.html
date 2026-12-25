@@ -6,14 +6,18 @@
     (change)="onFileChange($event)"
     id="fileInput"
     hidden
-  />
+    />
   <button mat-raised-button color="primary" (click)="triggerFileInput(fileInput)">
     <mat-icon>upload</mat-icon>
     Upload Image
   </button>
-  <div *ngIf="error" class="error">{{ error }}</div>
-  <div *ngIf="previewUrl" class="preview">
-    <img [src]="previewUrl" alt="Preview" />
-    <button mat-button color="warn" (click)="clear()">Clear</button>
-  </div>
+  @if (error) {
+    <div class="error">{{ error }}</div>
+  }
+  @if (previewUrl) {
+    <div class="preview">
+      <img [src]="previewUrl" alt="Preview" />
+      <button mat-button color="warn" (click)="clear()">Clear</button>
+    </div>
+  }
 </div>

@@ -1,5 +1,5 @@
-import { Component, Optional } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, Optional, ChangeDetectionStrategy } from '@angular/core';
+
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
@@ -12,14 +12,14 @@ import { MatDialogRef } from '@angular/material/dialog';
   selector: 'app-api-settings',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,
     MatSelectModule
-  ],
+],
   templateUrl: './api-settings.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './api-settings.component.scss'
 })
 export class ApiSettingsComponent {

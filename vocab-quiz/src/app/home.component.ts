@@ -1,5 +1,5 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -17,7 +17,6 @@ import { Router } from '@angular/router';
   selector: 'app-home',
   standalone: true,
   imports: [
-    CommonModule,
     MatCardModule,
     MatButtonModule,
     MatIconModule,
@@ -25,66 +24,66 @@ import { Router } from '@angular/router';
     ImageUploadComponent,
     CameraCaptureComponent,
     VocabularyVisualisationComponent
-  ],
+],
   template: `
     <div class="home-container">
       <!-- Show vocabulary visualisation when vocabulary is loaded -->
-      <ng-container *ngIf="hasVocabulary; else instructionsTemplate">
+      @if (hasVocabulary) {
         <h1 class="section-title">Your Vocabulary List</h1>
         <p class="section-description">Review your vocabulary list extracted from the image.</p>
         <app-vocabulary-visualisation></app-vocabulary-visualisation>
-        
         <!-- Start Quiz Button -->
         <div class="action-center">
           <button mat-raised-button color="primary" (click)="startQuiz()">
             <mat-icon>quiz</mat-icon> Start Quiz
           </button>
         </div>
-      </ng-container>
-      
-      <!-- Instructions based on current state -->
-      <ng-template #instructionsTemplate>
+      } @else {
         <h1 class="section-title">Vocabulary Quiz Generator</h1>
         <p class="section-description">Create vocabulary quizzes from your study materials in three easy steps.</p>
-        
         <mat-card class="instructions-card">
           <mat-icon class="instructions-icon" color="primary">
             {{ currentStepIcon }}
           </mat-icon>
           <h2>{{ currentStepTitle }}</h2>
           <p class="step-description">{{ currentStepInstructions }}</p>
-          
           <!-- API Configuration Step -->
-          <div *ngIf="currentStep === 'api'" class="action-container">
-            <p class="instruction-hint">Your OpenAI API key is required to extract vocabulary from images.</p>
-            <button mat-raised-button color="primary" (click)="openSettings()">
-              <mat-icon>settings</mat-icon> Configure API Settings
-            </button>
-          </div>
-          
+          @if (currentStep === 'api') {
+            <div class="action-container">
+              <p class="instruction-hint">Your OpenAI API key is required to extract vocabulary from images.</p>
+              <button mat-raised-button color="primary" (click)="openSettings()">
+                <mat-icon>settings</mat-icon> Configure API Settings
+              </button>
+            </div>
+          }
           <!-- Image Upload Step -->
-          <div *ngIf="currentStep === 'image'" class="upload-container">
-            <p class="instruction-hint">Upload a clear image of your vocabulary sheet in a two-column format (word, definition).</p>
-            <app-image-upload (imageSelected)="onImageSelected($event)"></app-image-upload>
-            <div class="separator">or</div>
-            <app-camera-capture (imageCaptured)="onImageSelected($event)"></app-camera-capture>
-          </div>
-          
+          @if (currentStep === 'image') {
+            <div class="upload-container">
+              <p class="instruction-hint">Upload a clear image of your vocabulary sheet in a two-column format (word, definition).</p>
+              <app-image-upload (imageSelected)="onImageSelected($event)"></app-image-upload>
+              <div class="separator">or</div>
+              <app-camera-capture (imageCaptured)="onImageSelected($event)"></app-camera-capture>
+            </div>
+          }
           <!-- Processing Step -->
-          <div *ngIf="currentStep === 'processing'" class="processing-container">
-            <mat-spinner diameter="40"></mat-spinner>
-            <p class="processing-message">Processing vocabulary from image...</p>
-            <p class="hint-text">This may take a few moments depending on the image size and complexity.</p>
-          </div>
-          
+          @if (currentStep === 'processing') {
+            <div class="processing-container">
+              <mat-spinner diameter="40"></mat-spinner>
+              <p class="processing-message">Processing vocabulary from image...</p>
+              <p class="hint-text">This may take a few moments depending on the image size and complexity.</p>
+            </div>
+          }
           <!-- Error display -->
-          <div *ngIf="error" class="error-container">
-            <mat-icon color="warn">error</mat-icon>
-            <p class="error-message">{{ error }}</p>
-            <p class="error-hint" *ngIf="currentStep === 'image'">Try uploading a clearer image or check your API settings.</p>
-          </div>
+          @if (error) {
+            <div class="error-container">
+              <mat-icon color="warn">error</mat-icon>
+              <p class="error-message">{{ error }}</p>
+              @if (currentStep === 'image') {
+                <p class="error-hint">Try uploading a clearer image or check your API settings.</p>
+              }
+            </div>
+          }
         </mat-card>
-        
         <div class="workflow-steps">
           <div class="workflow-step" [class.active]="currentStep === 'api'">
             <div class="step-number">1</div>
@@ -101,9 +100,12 @@ import { Router } from '@angular/router';
             <div class="step-label">Create Quiz</div>
           </div>
         </div>
-      </ng-template>
+      }
+    
+      <!-- Instructions based on current state -->
     </div>
-  `,
+    `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .home-container {
       max-width: 800px;

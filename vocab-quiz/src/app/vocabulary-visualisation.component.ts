@@ -1,5 +1,5 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+
 import { MatTableModule } from '@angular/material/table';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
@@ -23,10 +23,9 @@ interface VocabEntry {
   selector: 'app-vocabulary-visualisation',
   standalone: true,
   imports: [
-    CommonModule, 
-    MatTableModule, 
-    MatCardModule, 
-    MatIconModule, 
+    MatTableModule,
+    MatCardModule,
+    MatIconModule,
     MatButtonModule,
     MatChipsModule,
     MatDialogModule,
@@ -35,8 +34,9 @@ interface VocabEntry {
     MatFormFieldModule,
     MatInputModule,
     MatSnackBarModule
-  ],
+],
   templateUrl: './vocabulary-visualisation.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./vocabulary-visualisation.component.scss']
 })
 export class VocabularyVisualisationComponent implements OnInit {
