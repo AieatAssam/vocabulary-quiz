@@ -2,9 +2,11 @@
   <mat-form-field appearance="outline" class="full-width">
     <mat-label>OpenAI API Key</mat-label>
     <input matInput formControlName="apiKey" required autocomplete="off" />
-    <mat-error *ngIf="form.get('apiKey')?.hasError('required')">
-      API key is required
-    </mat-error>
+    @if (form.get('apiKey')?.hasError('required')) {
+      <mat-error>
+        API key is required
+      </mat-error>
+    }
   </mat-form-field>
 
   <mat-form-field appearance="outline" class="full-width">
@@ -15,14 +17,18 @@
   <mat-form-field appearance="outline" class="full-width">
     <mat-label>Model</mat-label>
     <mat-select formControlName="model">
-      <mat-option *ngFor="let m of models" [value]="m.value">{{ m.label }}</mat-option>
+      @for (m of models; track m) {
+        <mat-option [value]="m.value">{{ m.label }}</mat-option>
+      }
     </mat-select>
   </mat-form-field>
 
-  <mat-form-field *ngIf="isCustomModel" appearance="outline" class="full-width">
-    <mat-label>Custom Model Name</mat-label>
-    <input matInput formControlName="customModel" autocomplete="off" />
-  </mat-form-field>
+  @if (isCustomModel) {
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Custom Model Name</mat-label>
+      <input matInput formControlName="customModel" autocomplete="off" />
+    </mat-form-field>
+  }
 
   <div class="button-row">
     <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || (isCustomModel && !form.value.customModel)">

@@ -38,237 +38,261 @@ import { DialogComponent } from './dialog.component';
   template: `
     <div class="quiz-container">
       <!-- Quiz Settings Screen -->
-      <div *ngIf="!currentQuiz">
-        <h1 class="section-title">Quiz Settings</h1>
-        <p class="section-description">Configure your vocabulary quiz</p>
-        <app-quiz-settings 
-          (startQuiz)="onStartQuiz($event)" 
-          (cancel)="onCancelQuiz()">
-        </app-quiz-settings>
-      </div>
-
+      @if (!currentQuiz) {
+        <div>
+          <h1 class="section-title">Quiz Settings</h1>
+          <p class="section-description">Configure your vocabulary quiz</p>
+          <app-quiz-settings
+            (startQuiz)="onStartQuiz($event)"
+            (cancel)="onCancelQuiz()">
+          </app-quiz-settings>
+        </div>
+      }
+    
       <!-- Active Quiz Screen -->
-      <div *ngIf="currentQuiz && !currentQuiz.isComplete">
-        <h1 class="section-title">Vocabulary Quiz</h1>
-        <p class="section-description">
-          {{ currentQuiz.settings.quizType | titlecase }} Quiz - 
-          Question {{ currentQuiz.currentQuestionIndex + 1 }} of {{ currentQuiz.questions.length }}
-        </p>
-
-        <mat-card class="quiz-card">
-          <!-- Progress Bar -->
-          <div class="progress-container">
-            <mat-progress-bar 
-              color="primary" 
-              [value]="(currentQuiz.currentQuestionIndex / currentQuiz.questions.length) * 100">
-            </mat-progress-bar>
-            <span class="progress-text">
-              {{ currentQuiz.currentQuestionIndex + 1 }} / {{ currentQuiz.questions.length }}
-            </span>
-          </div>
-
-          <!-- Current Question -->
-          <div class="question-container">
-            <h2 class="question-type">
-              <mat-icon *ngIf="currentQuestion?.type === 'word'">description</mat-icon>
-              <mat-icon *ngIf="currentQuestion?.type === 'definition'">text_fields</mat-icon>
-              {{ currentQuestion?.type === 'word' ? 'What word means:' : 'Define:' }}
-            </h2>
-            <p class="question-prompt">{{ currentQuestion?.prompt }}</p>
-          </div>
-
-          <!-- Answer Input -->
-          <div class="answer-container">
-            <mat-form-field appearance="outline" class="answer-field">
-              <mat-label>Your Answer</mat-label>
-              <input 
-                matInput 
-                [(ngModel)]="userAnswer" 
-                [disabled]="answerSubmitted"
-                #answerInput
-                placeholder="Type your answer here"
-                autocomplete="off"
-                autocorrect="off"
-                autocapitalize="off"
-                spellcheck="false">
-            </mat-form-field>
-
-            <!-- Definition Mode - Show matched answers as chips when defining a word -->
-            <div *ngIf="currentQuestion?.type === 'definition' && isDefinitionMultiAnswerMode()" class="matched-answers-container">
-              <p class="matched-answers-title">Your matched definitions ({{ getCompletenessText() }}):</p>
-              <div class="chip-container">
-                <mat-chip-listbox>
-                  <mat-chip 
-                    *ngFor="let answer of getFormattedMatchedAnswers()" 
-                    color="primary" 
-                    selected>
-                    <mat-icon matChipAvatar>check</mat-icon>
-                    {{ answer }}
-                  </mat-chip>
-                </mat-chip-listbox>
-              </div>
-              <mat-progress-bar 
-                *ngIf="currentQuestion?.completeness !== undefined"
-                class="completeness-bar" 
-                color="accent" 
-                [value]="currentQuestion?.completeness || 0">
+      @if (currentQuiz && !currentQuiz.isComplete) {
+        <div>
+          <h1 class="section-title">Vocabulary Quiz</h1>
+          <p class="section-description">
+            {{ currentQuiz.settings.quizType | titlecase }} Quiz -
+            Question {{ currentQuiz.currentQuestionIndex + 1 }} of {{ currentQuiz.questions.length }}
+          </p>
+          <mat-card class="quiz-card">
+            <!-- Progress Bar -->
+            <div class="progress-container">
+              <mat-progress-bar
+                color="primary"
+                [value]="(currentQuiz.currentQuestionIndex / currentQuiz.questions.length) * 100">
               </mat-progress-bar>
+              <span class="progress-text">
+                {{ currentQuiz.currentQuestionIndex + 1 }} / {{ currentQuiz.questions.length }}
+              </span>
             </div>
-            
-            <!-- Multi-definition unmatched answers - displayed directly in the UI -->
-            <div *ngIf="currentQuestion?.type === 'definition' && isDefinitionMultiAnswerMode() && movingToNextQuestion" class="unmatched-answers-container">
-              <p class="unmatched-answers-title">Definitions you haven't matched yet:</p>
-              <div class="unmatched-list">
-                <ul>
-                  <li *ngFor="let answer of getUnmatchedAnswers()">{{ answer }}</li>
-                </ul>
-              </div>
+            <!-- Current Question -->
+            <div class="question-container">
+              <h2 class="question-type">
+                @if (currentQuestion?.type === 'word') {
+                  <mat-icon>description</mat-icon>
+                }
+                @if (currentQuestion?.type === 'definition') {
+                  <mat-icon>text_fields</mat-icon>
+                }
+                {{ currentQuestion?.type === 'word' ? 'What word means:' : 'Define:' }}
+              </h2>
+              <p class="question-prompt">{{ currentQuestion?.prompt }}</p>
             </div>
-            
-            <!-- Feedback when answer is submitted -->
-            <div *ngIf="answerSubmitted && (!isDefinitionMultiAnswerMode() || !currentQuestion?.isCorrect)" class="feedback-container"
-                [class.correct]="currentQuestion?.isCorrect"
-                [class.incorrect]="currentQuestion?.isCorrect === false">
-              <mat-icon>{{ currentQuestion?.isCorrect ? 'check_circle' : 'cancel' }}</mat-icon>
-              <div class="feedback-text">
-                <p>{{ currentQuestion?.isCorrect ? 'Correct!' : 'Incorrect!' }}</p>
-                <!-- For word-to-definition mode (single answer) or incorrect definition questions -->
-                <p *ngIf="!currentQuestion?.isCorrect && (!isDefinitionMultiAnswerMode() || currentQuestion?.type === 'word')" class="correct-answer">
-                  Correct answer: {{ currentQuestion?.answer }}
-                </p>
-                <!-- Show multiple answers for definition questions with multiple answers - used for incorrect answers -->
-                <ng-container *ngIf="!currentQuestion?.isCorrect && currentQuestion?.type === 'definition'">
-                  <div *ngIf="hasMultipleAnswers() && !isDefinitionMultiAnswerMode()" class="all-answers">
-                    <p class="all-answers-title">All accepted answers:</p>
+            <!-- Answer Input -->
+            <div class="answer-container">
+              <mat-form-field appearance="outline" class="answer-field">
+                <mat-label>Your Answer</mat-label>
+                <input
+                  matInput
+                  [(ngModel)]="userAnswer"
+                  [disabled]="answerSubmitted"
+                  #answerInput
+                  placeholder="Type your answer here"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="off"
+                  spellcheck="false">
+              </mat-form-field>
+              <!-- Definition Mode - Show matched answers as chips when defining a word -->
+              @if (currentQuestion?.type === 'definition' && isDefinitionMultiAnswerMode()) {
+                <div class="matched-answers-container">
+                  <p class="matched-answers-title">Your matched definitions ({{ getCompletenessText() }}):</p>
+                  <div class="chip-container">
+                    <mat-chip-listbox>
+                      @for (answer of getFormattedMatchedAnswers(); track answer) {
+                        <mat-chip
+                          color="primary"
+                          selected>
+                          <mat-icon matChipAvatar>check</mat-icon>
+                          {{ answer }}
+                        </mat-chip>
+                      }
+                    </mat-chip-listbox>
+                  </div>
+                  @if (currentQuestion?.completeness !== undefined) {
+                    <mat-progress-bar
+                      class="completeness-bar"
+                      color="accent"
+                      [value]="currentQuestion?.completeness || 0">
+                    </mat-progress-bar>
+                  }
+                </div>
+              }
+              <!-- Multi-definition unmatched answers - displayed directly in the UI -->
+              @if (currentQuestion?.type === 'definition' && isDefinitionMultiAnswerMode() && movingToNextQuestion) {
+                <div class="unmatched-answers-container">
+                  <p class="unmatched-answers-title">Definitions you haven't matched yet:</p>
+                  <div class="unmatched-list">
                     <ul>
-                      <li *ngFor="let answer of getAllAnswers()">{{ answer }}</li>
+                      @for (answer of getUnmatchedAnswers(); track answer) {
+                        <li>{{ answer }}</li>
+                      }
                     </ul>
                   </div>
-                </ng-container>
-              </div>
+                </div>
+              }
+              <!-- Feedback when answer is submitted -->
+              @if (answerSubmitted && (!isDefinitionMultiAnswerMode() || !currentQuestion?.isCorrect)) {
+                <div class="feedback-container"
+                  [class.correct]="currentQuestion?.isCorrect"
+                  [class.incorrect]="currentQuestion?.isCorrect === false">
+                  <mat-icon>{{ currentQuestion?.isCorrect ? 'check_circle' : 'cancel' }}</mat-icon>
+                  <div class="feedback-text">
+                    <p>{{ currentQuestion?.isCorrect ? 'Correct!' : 'Incorrect!' }}</p>
+                    <!-- For word-to-definition mode (single answer) or incorrect definition questions -->
+                    @if (!currentQuestion?.isCorrect && (!isDefinitionMultiAnswerMode() || currentQuestion?.type === 'word')) {
+                      <p class="correct-answer">
+                        Correct answer: {{ currentQuestion?.answer }}
+                      </p>
+                    }
+                    <!-- Show multiple answers for definition questions with multiple answers - used for incorrect answers -->
+                    @if (!currentQuestion?.isCorrect && currentQuestion?.type === 'definition') {
+                      @if (hasMultipleAnswers() && !isDefinitionMultiAnswerMode()) {
+                        <div class="all-answers">
+                          <p class="all-answers-title">All accepted answers:</p>
+                          <ul>
+                            @for (answer of getAllAnswers(); track answer) {
+                              <li>{{ answer }}</li>
+                            }
+                          </ul>
+                        </div>
+                      }
+                    }
+                  </div>
+                </div>
+              }
             </div>
-          </div>
-
-          <!-- Navigation Buttons -->
-          <div class="action-buttons">
-            <button 
-              mat-button 
-              color="warn" 
-              (click)="onCancelQuiz()">
-              <mat-icon>close</mat-icon> Quit Quiz
-            </button>
-            <span class="spacer"></span>
-            
-            <!-- Definition Mode with Multiple Answers -->
-            <ng-container *ngIf="isDefinitionMultiAnswerMode()">
-              <button 
-                mat-raised-button 
-                color="primary" 
-                *ngIf="hasUserAnswer()"
-                (click)="submitAnswer()">
-                <mat-icon>add</mat-icon> Add Definition (Enter)
+            <!-- Navigation Buttons -->
+            <div class="action-buttons">
+              <button
+                mat-button
+                color="warn"
+                (click)="onCancelQuiz()">
+                <mat-icon>close</mat-icon> Quit Quiz
               </button>
-              <button 
-                mat-raised-button 
-                color="accent" 
-                *ngIf="!movingToNextQuestion && !isLastQuestion"
-                (click)="prepareToMoveNext()">
-                <mat-icon>arrow_forward</mat-icon> Next Question
-              </button>
-              <button 
-                mat-raised-button 
-                color="primary" 
-                *ngIf="movingToNextQuestion && !isLastQuestion"
-                (click)="proceedToNextQuestion()">
-                <mat-icon>check</mat-icon> Continue
-              </button>
-              <button 
-                mat-raised-button 
-                color="accent" 
-                *ngIf="!movingToNextQuestion && isLastQuestion"
-                (click)="prepareToFinish()">
-                <mat-icon>done_all</mat-icon> Finish Quiz
-              </button>
-              <button 
-                mat-raised-button 
-                color="primary" 
-                *ngIf="movingToNextQuestion && isLastQuestion"
-                (click)="completeQuiz()">
-                <mat-icon>check</mat-icon> Continue
-              </button>
-            </ng-container>
-            
-            <!-- Word-to-Definition Mode (Standard) -->
-            <ng-container *ngIf="!isDefinitionMultiAnswerMode()">
-              <button 
-                mat-raised-button 
-                color="primary" 
-                *ngIf="!answerSubmitted"
-                (click)="submitAnswer()">
-                <mat-icon>send</mat-icon> Submit (Enter)
-              </button>
-              <button 
-                mat-raised-button 
-                color="primary" 
-                *ngIf="answerSubmitted && !isLastQuestion"
-                (click)="nextQuestion()">
-                <mat-icon>arrow_forward</mat-icon> Next (Enter)
-              </button>
-              <button 
-                mat-raised-button 
-                color="accent" 
-                *ngIf="answerSubmitted && isLastQuestion"
-                (click)="completeQuiz()">
-                <mat-icon>done_all</mat-icon> Finish Quiz (Enter)
-              </button>
-            </ng-container>
-          </div>
-        </mat-card>
-      </div>
-
+              <span class="spacer"></span>
+              <!-- Definition Mode with Multiple Answers -->
+              @if (isDefinitionMultiAnswerMode()) {
+                @if (hasUserAnswer()) {
+                  <button
+                    mat-raised-button
+                    color="primary"
+                    (click)="submitAnswer()">
+                    <mat-icon>add</mat-icon> Add Definition (Enter)
+                  </button>
+                }
+                @if (!movingToNextQuestion && !isLastQuestion) {
+                  <button
+                    mat-raised-button
+                    color="accent"
+                    (click)="prepareToMoveNext()">
+                    <mat-icon>arrow_forward</mat-icon> Next Question
+                  </button>
+                }
+                @if (movingToNextQuestion && !isLastQuestion) {
+                  <button
+                    mat-raised-button
+                    color="primary"
+                    (click)="proceedToNextQuestion()">
+                    <mat-icon>check</mat-icon> Continue
+                  </button>
+                }
+                @if (!movingToNextQuestion && isLastQuestion) {
+                  <button
+                    mat-raised-button
+                    color="accent"
+                    (click)="prepareToFinish()">
+                    <mat-icon>done_all</mat-icon> Finish Quiz
+                  </button>
+                }
+                @if (movingToNextQuestion && isLastQuestion) {
+                  <button
+                    mat-raised-button
+                    color="primary"
+                    (click)="completeQuiz()">
+                    <mat-icon>check</mat-icon> Continue
+                  </button>
+                }
+              }
+              <!-- Word-to-Definition Mode (Standard) -->
+              @if (!isDefinitionMultiAnswerMode()) {
+                @if (!answerSubmitted) {
+                  <button
+                    mat-raised-button
+                    color="primary"
+                    (click)="submitAnswer()">
+                    <mat-icon>send</mat-icon> Submit (Enter)
+                  </button>
+                }
+                @if (answerSubmitted && !isLastQuestion) {
+                  <button
+                    mat-raised-button
+                    color="primary"
+                    (click)="nextQuestion()">
+                    <mat-icon>arrow_forward</mat-icon> Next (Enter)
+                  </button>
+                }
+                @if (answerSubmitted && isLastQuestion) {
+                  <button
+                    mat-raised-button
+                    color="accent"
+                    (click)="completeQuiz()">
+                    <mat-icon>done_all</mat-icon> Finish Quiz (Enter)
+                  </button>
+                }
+              }
+            </div>
+          </mat-card>
+        </div>
+      }
+    
       <!-- Quiz Results Screen -->
-      <div *ngIf="currentQuiz && currentQuiz.isComplete">
-        <h1 class="section-title">Quiz Results</h1>
-        <p class="section-description">Your quiz performance</p>
-
-        <mat-card class="results-card">
-          <h2 class="results-score">
-            <mat-icon [color]="getScoreColor()">{{ getScoreIcon() }}</mat-icon>
-            Score: {{ getScoreDisplay() }}%
-          </h2>
-          
-          <div class="results-summary">
-            <p>Correct answers: {{ getCorrectAnswerCount() }} / {{ getQuestionCount() }}</p>
-            <p>Quiz type: {{ getQuizType() }}</p>
-            <p *ngIf="hasQuizTimes()">
-              Time taken: {{ calculateTimeTaken() }}
-            </p>
-          </div>
-
-          <div class="action-buttons">
-            <button 
-              mat-button 
-              color="primary"
-              (click)="viewVocabulary()">
-              <mat-icon>view_list</mat-icon> View Vocabulary
-            </button>
-            <button 
-              mat-button 
-              color="accent"
-              (click)="exportResultsAsPdf()">
-              <mat-icon>picture_as_pdf</mat-icon> Export Results as PDF
-            </button>
-            <button 
-              mat-raised-button 
-              color="primary"
-              (click)="startNewQuiz()">
-              <mat-icon>replay</mat-icon> New Quiz
-            </button>
-          </div>
-        </mat-card>
-      </div>
+      @if (currentQuiz && currentQuiz.isComplete) {
+        <div>
+          <h1 class="section-title">Quiz Results</h1>
+          <p class="section-description">Your quiz performance</p>
+          <mat-card class="results-card">
+            <h2 class="results-score">
+              <mat-icon [color]="getScoreColor()">{{ getScoreIcon() }}</mat-icon>
+              Score: {{ getScoreDisplay() }}%
+            </h2>
+            <div class="results-summary">
+              <p>Correct answers: {{ getCorrectAnswerCount() }} / {{ getQuestionCount() }}</p>
+              <p>Quiz type: {{ getQuizType() }}</p>
+              @if (hasQuizTimes()) {
+                <p>
+                  Time taken: {{ calculateTimeTaken() }}
+                </p>
+              }
+            </div>
+            <div class="action-buttons">
+              <button
+                mat-button
+                color="primary"
+                (click)="viewVocabulary()">
+                <mat-icon>view_list</mat-icon> View Vocabulary
+              </button>
+              <button
+                mat-button
+                color="accent"
+                (click)="exportResultsAsPdf()">
+                <mat-icon>picture_as_pdf</mat-icon> Export Results as PDF
+              </button>
+              <button
+                mat-raised-button
+                color="primary"
+                (click)="startNewQuiz()">
+                <mat-icon>replay</mat-icon> New Quiz
+              </button>
+            </div>
+          </mat-card>
+        </div>
+      }
     </div>
-  `,
+    `,
   styles: [`
     .quiz-container {
       max-width: 800px;

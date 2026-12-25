@@ -1,5 +1,5 @@
 import { Component, Inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
@@ -14,13 +14,12 @@ export interface NameDialogData {
   selector: 'app-name-dialog',
   standalone: true,
   imports: [
-    CommonModule, 
     FormsModule,
     MatDialogModule,
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule
-  ],
+],
   template: `
     <h2 mat-dialog-title>Certificate Information</h2>
     <div mat-dialog-content>

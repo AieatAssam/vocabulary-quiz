@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { MatTableModule } from '@angular/material/table';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
@@ -23,10 +23,9 @@ interface VocabEntry {
   selector: 'app-vocabulary-visualisation',
   standalone: true,
   imports: [
-    CommonModule, 
-    MatTableModule, 
-    MatCardModule, 
-    MatIconModule, 
+    MatTableModule,
+    MatCardModule,
+    MatIconModule,
     MatButtonModule,
     MatChipsModule,
     MatDialogModule,
@@ -35,7 +34,7 @@ interface VocabEntry {
     MatFormFieldModule,
     MatInputModule,
     MatSnackBarModule
-  ],
+],
   templateUrl: './vocabulary-visualisation.component.html',
   styleUrls: ['./vocabulary-visualisation.component.scss']
 })

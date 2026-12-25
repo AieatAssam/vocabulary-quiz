@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Output, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
@@ -23,7 +23,6 @@ export interface QuizSettings {
   selector: 'app-quiz-settings',
   standalone: true,
   imports: [
-    CommonModule,
     MatCardModule,
     MatFormFieldModule,
     MatSelectModule,
@@ -35,20 +34,20 @@ export interface QuizSettings {
     MatCheckboxModule,
     FormsModule,
     ReactiveFormsModule
-  ],
+],
   template: `
     <mat-card class="quiz-settings-card">
       <mat-card-header>
         <mat-card-title>Quiz Settings</mat-card-title>
         <mat-card-subtitle>Configure your vocabulary quiz</mat-card-subtitle>
       </mat-card-header>
-      
+    
       <mat-card-content>
         <form [formGroup]="settingsForm" (ngSubmit)="onSubmit()">
           <div class="form-section">
             <h3>Quiz Type</h3>
             <p class="section-description">Choose what type of questions to include in your quiz</p>
-            
+    
             <mat-radio-group formControlName="quizType" class="quiz-type-group">
               <mat-radio-button value="word" color="primary">
                 <div class="radio-content">
@@ -59,7 +58,7 @@ export interface QuizSettings {
                   </div>
                 </div>
               </mat-radio-button>
-              
+    
               <mat-radio-button value="definition" color="primary">
                 <div class="radio-content">
                   <mat-icon>description</mat-icon>
@@ -69,7 +68,7 @@ export interface QuizSettings {
                   </div>
                 </div>
               </mat-radio-button>
-              
+    
               <mat-radio-button value="mixed" color="primary">
                 <div class="radio-content">
                   <mat-icon>shuffle</mat-icon>
@@ -81,11 +80,11 @@ export interface QuizSettings {
               </mat-radio-button>
             </mat-radio-group>
           </div>
-          
+    
           <div class="form-section">
             <h3>Question Count</h3>
             <p class="section-description">How many questions would you like in your quiz?</p>
-            
+    
             <div class="question-count-container">
               <mat-form-field appearance="outline">
                 <mat-label>Number of Questions</mat-label>
@@ -95,18 +94,24 @@ export interface QuizSettings {
                   formControlName="questionCount"
                   min="1"
                   [max]="maxQuestionCount"
-                >
-                <mat-error *ngIf="settingsForm.get('questionCount')?.hasError('required')">
-                  Question count is required
-                </mat-error>
-                <mat-error *ngIf="settingsForm.get('questionCount')?.hasError('min')">
-                  Minimum 1 question
-                </mat-error>
-                <mat-error *ngIf="settingsForm.get('questionCount')?.hasError('max')">
-                  Maximum {{ maxQuestionCount }} questions
-                </mat-error>
+                  >
+                @if (settingsForm.get('questionCount')?.hasError('required')) {
+                  <mat-error>
+                    Question count is required
+                  </mat-error>
+                }
+                @if (settingsForm.get('questionCount')?.hasError('min')) {
+                  <mat-error>
+                    Minimum 1 question
+                  </mat-error>
+                }
+                @if (settingsForm.get('questionCount')?.hasError('max')) {
+                  <mat-error>
+                    Maximum {{ maxQuestionCount }} questions
+                  </mat-error>
+                }
               </mat-form-field>
-              
+    
               <div class="question-count-helper">
                 <span class="count-label">Available: {{ availableQuestionCount }}</span>
                 <button
@@ -114,20 +119,20 @@ export interface QuizSettings {
                   type="button"
                   color="primary"
                   (click)="useMaxQuestions()"
-                >
+                  >
                   Use Max
                 </button>
               </div>
             </div>
           </div>
-          
+    
           <div class="form-section">
             <h3>Additional Options</h3>
             <div class="options-container">
               <mat-checkbox formControlName="randomizeOrder" color="primary">
                 Randomize question order
               </mat-checkbox>
-              
+    
               <mat-form-field appearance="outline" class="time-limit-field">
                 <mat-label>Time Limit (minutes, optional)</mat-label>
                 <input
@@ -136,20 +141,20 @@ export interface QuizSettings {
                   formControlName="timeLimit"
                   min="1"
                   max="60"
-                >
+                  >
                 <mat-hint>Leave empty for no time limit</mat-hint>
               </mat-form-field>
             </div>
           </div>
         </form>
       </mat-card-content>
-      
+    
       <mat-card-actions>
         <button
           mat-button
           type="button"
           (click)="onCancel()"
-        >
+          >
           Cancel
         </button>
         <button
@@ -158,13 +163,13 @@ export interface QuizSettings {
           type="submit"
           [disabled]="settingsForm.invalid"
           (click)="onSubmit()"
-        >
+          >
           <mat-icon>play_arrow</mat-icon>
           Start Quiz
         </button>
       </mat-card-actions>
     </mat-card>
-  `,
+    `,
   styles: [`
     .quiz-settings-card {
       max-width: 700px;

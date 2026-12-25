@@ -1,11 +1,11 @@
 import { Component, ElementRef, EventEmitter, Output, ViewChild, OnDestroy, AfterViewInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { MatButtonModule } from '@angular/material/button';
 
 @Component({
   selector: 'app-camera-capture',
   standalone: true,
-  imports: [CommonModule, MatButtonModule],
+  imports: [MatButtonModule],
   templateUrl: './camera-capture.component.html',
   styleUrl: './camera-capture.component.scss'
 })
